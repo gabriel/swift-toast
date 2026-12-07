@@ -13,30 +13,32 @@ private struct ToastHost: ViewModifier {
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .topTrailing) {
-            if let toast = center.pending.first {
-                let count = center.pending.count
-                let depth = min(count - 1, 2)
-                ToastCard(toast: toast, remaining: count - 1) {
-                    center.dismiss(toast.id)
-                }
-                .id(toast.id)
-                .background(alignment: .topTrailing) {
-                    ForEach(Array((0..<depth).reversed()), id: \.self) { index in
-                        let layer = CGFloat(index + 1)
-                        Color.clear
-                            .modifier(ToastSurface())
-                            .scaleEffect(1 - 0.025 * layer, anchor: .topTrailing)
-                            .offset(x: 5 * layer, y: 7 * layer)
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
+            ZStack(alignment: .topTrailing) {
+                if let toast = center.pending.first {
+                    let count = center.pending.count
+                    let depth = min(count - 1, 2)
+                    ToastCard(toast: toast, remaining: count - 1) {
+                        center.dismiss(toast.id)
                     }
+                    .id(toast.id)
+                    .background(alignment: .topTrailing) {
+                        ForEach(Array((0..<depth).reversed()), id: \.self) { index in
+                            let layer = CGFloat(index + 1)
+                            Color.clear
+                                .modifier(ToastSurface())
+                                .scaleEffect(1 - 0.025 * layer, anchor: .topTrailing)
+                                .offset(x: 5 * layer, y: 7 * layer)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .transition(.opacity)
+                    .padding(.top, 12)
+                    .padding(.horizontal, 22)
                 }
-                .transition(.opacity)
-                .padding(.top, 12)
-                .padding(.horizontal, 22)
             }
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: center.pending)
         }
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: center.pending)
         .onChange(of: center.pending.first, initial: true) { _, toast in
             guard let toast else { return }
             let severity = String(localized: toast.severity.title)
@@ -49,6 +51,7 @@ private struct ToastCard: View {
     let toast: ToastCenter.Toast
     let remaining: Int
     let dismiss: () -> Void
+    @State private var messageHeight: CGFloat = 18
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -58,11 +61,15 @@ private struct ToastCard: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
-                ViewThatFits(in: .vertical) {
-                    message.fixedSize(horizontal: false, vertical: true)
-                    ScrollView { message }
+                ScrollView {
+                    message
+                        .fixedSize(horizontal: false, vertical: true)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                            messageHeight = $0
+                        }
                 }
-                .frame(maxHeight: 120)
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(height: min(messageHeight, 120))
                 .accessibilityLabel(Text("\(String(localized: toast.severity.title)) — \(toast.message)"))
                 if remaining > 0 {
                     Text("\(remaining) more")

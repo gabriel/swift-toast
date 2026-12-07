@@ -7,7 +7,7 @@ ToastUI is a SwiftUI library for window-scoped notifications on macOS. It uses n
 Add the package to your macOS target with Xcode, or use Swift Package Manager.
 
 ```swift
-.package(url: "https://github.com/gabriel/swift-toast.git", from: "0.1.0")
+.package(url: "https://github.com/gabriel/swift-toast.git", from: "0.1.1")
 ```
 
 Add `.product(name: "ToastUI", package: "swift-toast")` to your target dependencies. Build with Xcode 26 or later.
