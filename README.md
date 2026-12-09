@@ -2,6 +2,16 @@
 
 ToastUI is a SwiftUI library for window-scoped notifications on macOS. It uses native Liquid Glass on macOS 26 and later and system material on macOS 15. The oldest pending message stays readable at the front, with up to two offset glass layers indicating queued notifications.
 
+## UI snapshots
+
+**Single toast in light mode**
+
+![A light macOS workspace window with a dismissible error toast in the top-right corner](docs/images/toast-light.png)
+
+**Queued toasts in dark mode**
+
+![A dark macOS workspace window with an error toast labeled “2 more” and two offset glass layers behind it](docs/images/toast-stack-dark.png)
+
 ## Install
 
 Add the package to your macOS target with Xcode, or use Swift Package Manager.
