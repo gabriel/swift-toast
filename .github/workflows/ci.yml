@@ -16,8 +16,19 @@ concurrency:
 jobs:
   swift:
     name: Swift build and tests
-    runs-on: macos-26
-    timeout-minutes: 15
+    # The runner's job-start hook independently checks the repository, actor and event.
+    runs-on: >-
+      ${{ fromJSON(
+        github.repository == 'gabriel/swift-toast' &&
+        github.actor == 'gabriel' && github.triggering_actor == 'gabriel' &&
+        ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+         (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/')) ||
+         (github.event_name == 'pull_request' &&
+          github.event.pull_request.user.login == 'gabriel' &&
+          github.event.pull_request.head.repo.full_name == github.repository)) &&
+        '["self-hosted", "macOS", "ARM64", "tart-public", "swift-toast-ci"]' ||
+        '["macos-26"]') }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
